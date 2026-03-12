@@ -71,11 +71,19 @@ router.post(
         throw new AppError(401, 'Authentication failed.');
       }
 
-      const verification = await verifyAuthentication(
-        currentChallenge,
-        response as Parameters<typeof verifyAuthentication>[1],
-        credential
-      );
+      let verification: Awaited<ReturnType<typeof verifyAuthentication>>;
+      try {
+        verification = await verifyAuthentication(
+          currentChallenge,
+          response as Parameters<typeof verifyAuthentication>[1],
+          credential
+        );
+      } catch (verifyErr) {
+        // Clear challenge on failure too (single-use)
+        req.session.currentChallenge = undefined;
+        const message = verifyErr instanceof Error ? verifyErr.message : 'Verification error';
+        throw new AppError(400, `Authentication failed: ${message}`);
+      }
 
       // Clear challenge immediately after use (single-use)
       req.session.currentChallenge = undefined;

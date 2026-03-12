@@ -52,7 +52,7 @@ export async function verifyRegistration(
 export async function generateAuthenticationConfig(credentials: Credential[]) {
   const opts: GenerateAuthenticationOptionsOpts = {
     rpID: config.rpId,
-    userVerification: 'preferred',
+    userVerification: 'required',
     allowCredentials:
       credentials.length > 0
         ? credentials.map((cred) => ({
