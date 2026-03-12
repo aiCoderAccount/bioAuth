@@ -1,18 +1,6 @@
 import React from 'react';
-import type { AuthStep } from '../types/auth.js';
 
-interface FlowDiagramProps {
-  step: AuthStep;
-  mode: 'register' | 'login';
-}
-
-interface FlowStep {
-  id: string;
-  label: string;
-  activeOn: AuthStep[];
-}
-
-const REGISTER_STEPS: FlowStep[] = [
+const REGISTER_STEPS = [
   { id: '1', label: '1. Client requests options', activeOn: ['requesting'] },
   { id: '2', label: '2. Server sends challenge', activeOn: ['requesting'] },
   { id: '3', label: '3. Browser prompts biometric', activeOn: ['authenticating'] },
@@ -20,7 +8,7 @@ const REGISTER_STEPS: FlowStep[] = [
   { id: '5', label: '5. Server verifies & stores key', activeOn: ['verifying', 'success'] },
 ];
 
-const LOGIN_STEPS: FlowStep[] = [
+const LOGIN_STEPS = [
   { id: '1', label: '1. Client requests challenge', activeOn: ['requesting'] },
   { id: '2', label: '2. Server sends challenge', activeOn: ['requesting'] },
   { id: '3', label: '3. Browser prompts biometric', activeOn: ['authenticating'] },
@@ -28,7 +16,7 @@ const LOGIN_STEPS: FlowStep[] = [
   { id: '5', label: '5. Server verifies signature', activeOn: ['verifying', 'success'] },
 ];
 
-export function FlowDiagram({ step, mode }: FlowDiagramProps) {
+export function FlowDiagram({ step, mode }) {
   const steps = mode === 'register' ? REGISTER_STEPS : LOGIN_STEPS;
 
   if (step === 'idle' || step === 'error') return null;
@@ -41,7 +29,7 @@ export function FlowDiagram({ step, mode }: FlowDiagramProps) {
       <ol className="space-y-2">
         {steps.map((s) => {
           const isActive = s.activeOn.includes(step);
-          const activeSteps: AuthStep[] = ['requesting', 'authenticating', 'verifying'];
+          const activeSteps = ['requesting', 'authenticating', 'verifying'];
           const isDone =
             step === 'success' ||
             (activeSteps.includes(step) &&

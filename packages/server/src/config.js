@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-function requireEnv(key: string, defaultValue?: string): string {
+function requireEnv(key, defaultValue) {
   const value = process.env[key] ?? defaultValue;
   if (value === undefined) {
     throw new Error(`Missing required environment variable: ${key}`);
@@ -12,7 +12,7 @@ function requireEnv(key: string, defaultValue?: string): string {
   return value;
 }
 
-function getSessionSecret(): string {
+function getSessionSecret() {
   if (process.env['SESSION_SECRET']) {
     return process.env['SESSION_SECRET'];
   }

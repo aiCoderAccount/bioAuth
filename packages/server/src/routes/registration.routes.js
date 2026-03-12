@@ -1,4 +1,4 @@
-import { Router, Request, Response, NextFunction } from 'express';
+import { Router } from 'express';
 import { authLimiter } from '../middleware/rate-limiter.js';
 import { AppError } from '../middleware/error-handler.js';
 import {
@@ -23,7 +23,7 @@ const router = Router();
 router.post(
   '/options',
   authLimiter,
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req, res, next) => {
     try {
       const { username } = registrationOptionsSchema.parse(req.body);
 
@@ -48,7 +48,7 @@ router.post(
 router.post(
   '/verify',
   authLimiter,
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req, res, next) => {
     try {
       const { currentChallenge, userId } = req.session;
 
@@ -60,7 +60,7 @@ router.post(
 
       const verification = await verifyRegistration(
         currentChallenge,
-        response as Parameters<typeof verifyRegistration>[1]
+        response
       );
 
       // Clear challenge immediately after use (single-use)

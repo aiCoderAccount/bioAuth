@@ -3,14 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { config } from '../config.js';
 
-function ensureDataDir(dbPath: string): void {
+function ensureDataDir(dbPath) {
   const dir = path.dirname(dbPath);
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 function createDatabase() {
   ensureDataDir(config.dbPath);
   const db = new Database(config.dbPath);

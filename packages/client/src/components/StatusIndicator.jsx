@@ -1,11 +1,6 @@
 import React from 'react';
-import type { AuthStep } from '../types/auth.js';
 
-interface StatusIndicatorProps {
-  step: AuthStep;
-}
-
-const STEP_CONFIG: Record<AuthStep, { icon: string; label: string; color: string }> = {
+const STEP_CONFIG = {
   idle: { icon: '🔑', label: 'Ready', color: 'text-slate-400' },
   requesting: { icon: '⏳', label: 'Requesting options…', color: 'text-blue-400' },
   authenticating: { icon: '👆', label: 'Waiting for biometric…', color: 'text-yellow-400' },
@@ -14,7 +9,7 @@ const STEP_CONFIG: Record<AuthStep, { icon: string; label: string; color: string
   error: { icon: '❌', label: 'Failed', color: 'text-red-400' },
 };
 
-export function StatusIndicator({ step }: StatusIndicatorProps) {
+export function StatusIndicator({ step }) {
   const { icon, label, color } = STEP_CONFIG[step];
   const isAnimating = step === 'requesting' || step === 'verifying';
 

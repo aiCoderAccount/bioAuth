@@ -46,8 +46,3 @@ export const authenticationResponseSchema = z.object({
 export const credentialIdParamSchema = z.object({
   id: z.string().min(1),
 });
-
-export type RegistrationOptionsInput = z.infer<typeof registrationOptionsSchema>;
-export type AuthenticationOptionsInput = z.infer<typeof authenticationOptionsSchema>;
-export type RegistrationResponseInput = z.infer<typeof registrationResponseSchema>;
-export type AuthenticationResponseInput = z.infer<typeof authenticationResponseSchema>;

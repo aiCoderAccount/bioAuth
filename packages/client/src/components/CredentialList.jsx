@@ -1,12 +1,6 @@
 import React from 'react';
-import type { CredentialInfo } from '../types/auth.js';
 
-interface CredentialListProps {
-  credentials: CredentialInfo[];
-  onDelete: (id: string) => void;
-}
-
-const TRANSPORT_ICONS: Record<string, string> = {
+const TRANSPORT_ICONS = {
   usb: '🔌',
   nfc: '📡',
   ble: '📶',
@@ -14,7 +8,7 @@ const TRANSPORT_ICONS: Record<string, string> = {
   hybrid: '📱',
 };
 
-function formatDate(isoString: string): string {
+function formatDate(isoString) {
   return new Date(isoString).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'short',
@@ -22,7 +16,7 @@ function formatDate(isoString: string): string {
   });
 }
 
-export function CredentialList({ credentials, onDelete }: CredentialListProps) {
+export function CredentialList({ credentials, onDelete }) {
   if (credentials.length === 0) {
     return (
       <p className="text-sm text-slate-500 text-center py-4">No credentials registered.</p>

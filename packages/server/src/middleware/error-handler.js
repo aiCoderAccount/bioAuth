@@ -1,22 +1,14 @@
-import { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 
 export class AppError extends Error {
-  constructor(
-    public readonly statusCode: number,
-    message: string
-  ) {
+  constructor(statusCode, message) {
     super(message);
     this.name = 'AppError';
+    this.statusCode = statusCode;
   }
 }
 
-export function errorHandler(
-  err: unknown,
-  _req: Request,
-  res: Response,
-  _next: NextFunction
-): void {
+export function errorHandler(err, _req, res, _next) {
   if (err instanceof ZodError) {
     res.status(400).json({
       error: 'Validation failed',

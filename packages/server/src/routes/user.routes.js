@@ -1,4 +1,4 @@
-import { Router, Request, Response, NextFunction } from 'express';
+import { Router } from 'express';
 import { authLimiter } from '../middleware/rate-limiter.js';
 import { AppError } from '../middleware/error-handler.js';
 import { findUserById } from '../db/repositories/user.repository.js';
@@ -11,7 +11,7 @@ import { credentialIdParamSchema } from '../validation/schemas.js';
 
 const router = Router();
 
-router.get('/me', (req: Request, res: Response, next: NextFunction) => {
+router.get('/me', (req, res, next) => {
   try {
     const { userId } = req.session;
     if (!userId) {
@@ -40,7 +40,7 @@ router.get('/me', (req: Request, res: Response, next: NextFunction) => {
   }
 });
 
-router.post('/logout', (req: Request, res: Response, next: NextFunction) => {
+router.post('/logout', (req, res, next) => {
   req.session.destroy((err) => {
     if (err) {
       next(err);
@@ -51,7 +51,7 @@ router.post('/logout', (req: Request, res: Response, next: NextFunction) => {
   });
 });
 
-router.delete('/credentials/:id', authLimiter, (req: Request, res: Response, next: NextFunction) => {
+router.delete('/credentials/:id', authLimiter, (req, res, next) => {
   try {
     const { userId } = req.session;
     if (!userId) {

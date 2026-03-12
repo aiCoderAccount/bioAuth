@@ -1,4 +1,4 @@
-import { Router, Request, Response, NextFunction } from 'express';
+import { Router } from 'express';
 import { authLimiter } from '../middleware/rate-limiter.js';
 import { AppError } from '../middleware/error-handler.js';
 import {
@@ -21,11 +21,11 @@ const router = Router();
 router.post(
   '/options',
   authLimiter,
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req, res, next) => {
     try {
       const { username } = authenticationOptionsSchema.parse(req.body);
 
-      let credentials: import('../db/repositories/credential.repository.js').Credential[] = [];
+      let credentials = [];
 
       if (username) {
         const user = findUserByUsername(username);
@@ -49,7 +49,7 @@ router.post(
 router.post(
   '/verify',
   authLimiter,
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req, res, next) => {
     try {
       const { currentChallenge } = req.session;
 
@@ -71,11 +71,11 @@ router.post(
         throw new AppError(401, 'Authentication failed.');
       }
 
-      let verification: Awaited<ReturnType<typeof verifyAuthentication>>;
+      let verification;
       try {
         verification = await verifyAuthentication(
           currentChallenge,
-          response as Parameters<typeof verifyAuthentication>[1],
+          response,
           credential
         );
       } catch (verifyErr) {

@@ -1,6 +1,6 @@
 import React from 'react';
-import { useAuth } from '../context/AuthContext.js';
-import { CredentialList } from './CredentialList.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { CredentialList } from './CredentialList.jsx';
 
 export function Dashboard() {
   const { user, credentials, logout, removeCredential, error, clearError } = useAuth();

@@ -1,29 +1,15 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { startRegistration, startAuthentication } from '@simplewebauthn/browser';
-import type { User, CredentialInfo, AuthStep } from '../types/auth.js';
 import * as api from '../api/webauthn.js';
 
-interface AuthContextValue {
-  user: User | null;
-  credentials: CredentialInfo[];
-  loading: boolean;
-  step: AuthStep;
-  error: string | null;
-  register: (username: string) => Promise<void>;
-  login: (username: string) => Promise<void>;
-  logout: () => Promise<void>;
-  removeCredential: (id: string) => Promise<void>;
-  clearError: () => void;
-}
+const AuthContext = createContext(null);
 
-const AuthContext = createContext<AuthContextValue | null>(null);
-
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [credentials, setCredentials] = useState<CredentialInfo[]>([]);
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [credentials, setCredentials] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [step, setStep] = useState<AuthStep>('idle');
-  const [error, setError] = useState<string | null>(null);
+  const [step, setStep] = useState('idle');
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     api.getMe().then((result) => {
@@ -35,7 +21,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const register = useCallback(async (username: string) => {
+  const register = useCallback(async (username) => {
     setStep('requesting');
     setError(null);
 
@@ -48,8 +34,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setStep('authenticating');
 
       const attResp = await startRegistration({
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        optionsJSON: optionsResult.data as any,
+        optionsJSON: optionsResult.data,
       });
 
       setStep('verifying');
@@ -78,7 +63,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const login = useCallback(async (username: string) => {
+  const login = useCallback(async (username) => {
     setStep('requesting');
     setError(null);
 
@@ -91,8 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setStep('authenticating');
 
       const assertResp = await startAuthentication({
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        optionsJSON: optionsResult.data as any,
+        optionsJSON: optionsResult.data,
       });
 
       setStep('verifying');
@@ -129,7 +113,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setError(null);
   }, []);
 
-  const removeCredential = useCallback(async (id: string) => {
+  const removeCredential = useCallback(async (id) => {
     const result = await api.deleteCredential(id);
     if (!result.ok) {
       setError(result.error);
@@ -163,7 +147,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function useAuth(): AuthContextValue {
+export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) {
     throw new Error('useAuth must be used within AuthProvider');

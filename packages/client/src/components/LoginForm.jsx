@@ -1,66 +1,45 @@
 import React, { useState } from 'react';
-import { useAuth } from '../context/AuthContext.js';
-import { StatusIndicator } from './StatusIndicator.js';
-import { FlowDiagram } from './FlowDiagram.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { StatusIndicator } from './StatusIndicator.jsx';
+import { FlowDiagram } from './FlowDiagram.jsx';
 
-interface RegisterFormProps {
-  onSwitchToLogin: () => void;
-}
-
-export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
-  const { register, step, error, clearError } = useAuth();
+export function LoginForm({ onSwitchToRegister }) {
+  const { login, step, error, clearError } = useAuth();
   const [username, setUsername] = useState('');
-  const [validationError, setValidationError] = useState('');
 
   const isLoading = step === 'requesting' || step === 'authenticating' || step === 'verifying';
 
-  function validateUsername(value: string): string {
-    if (value.length < 3) return 'Username must be at least 3 characters';
-    if (value.length > 64) return 'Username must be at most 64 characters';
-    if (!/^[a-zA-Z0-9_]+$/.test(value)) return 'Only letters, numbers, and underscores';
-    return '';
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    const err = validateUsername(username.trim());
-    if (err) {
-      setValidationError(err);
-      return;
-    }
-    setValidationError('');
     clearError();
-    await register(username.trim());
+    await login(username.trim());
   }
 
   return (
     <div className="bg-slate-900 rounded-2xl border border-slate-800 p-8 shadow-2xl">
       <div className="text-center mb-6">
-        <div className="text-4xl mb-2">🔐</div>
-        <h2 className="text-xl font-bold text-white">Create Account</h2>
+        <div className="text-4xl mb-2">🔓</div>
+        <h2 className="text-xl font-bold text-white">Welcome Back</h2>
         <p className="text-sm text-slate-400 mt-1">
-          Register with a biometric passkey — no password needed
+          Sign in with your biometric passkey
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="reg-username" className="block text-sm font-medium text-slate-300 mb-1">
+          <label htmlFor="login-username" className="block text-sm font-medium text-slate-300 mb-1">
             Username
           </label>
           <input
-            id="reg-username"
+            id="login-username"
             type="text"
             autoComplete="username webauthn"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             disabled={isLoading}
-            placeholder="e.g. alice_demo"
+            placeholder="Enter your username"
             className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50"
           />
-          {validationError && (
-            <p className="mt-1 text-xs text-red-400">{validationError}</p>
-          )}
         </div>
 
         {(error || step === 'error') && (
@@ -81,8 +60,8 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
             </>
           ) : (
             <>
-              <span>👆</span>
-              Register with Biometric
+              <span>🔑</span>
+              Login with Biometric
             </>
           )}
         </button>
@@ -93,16 +72,16 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
           </div>
         )}
 
-        <FlowDiagram step={step} mode="register" />
+        <FlowDiagram step={step} mode="login" />
       </form>
 
       <p className="mt-6 text-center text-sm text-slate-400">
-        Already have an account?{' '}
+        Don&apos;t have an account?{' '}
         <button
-          onClick={onSwitchToLogin}
+          onClick={onSwitchToRegister}
           className="text-blue-400 hover:text-blue-300 font-medium"
         >
-          Sign in
+          Register
         </button>
       </p>
     </div>

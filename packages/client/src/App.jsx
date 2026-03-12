@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { AuthProvider, useAuth } from './context/AuthContext.js';
-import { Layout } from './components/Layout.js';
-import { RegisterForm } from './components/RegisterForm.js';
-import { LoginForm } from './components/LoginForm.js';
-import { Dashboard } from './components/Dashboard.js';
+import { AuthProvider, useAuth } from './context/AuthContext.jsx';
+import { Layout } from './components/Layout.jsx';
+import { RegisterForm } from './components/RegisterForm.jsx';
+import { LoginForm } from './components/LoginForm.jsx';
+import { Dashboard } from './components/Dashboard.jsx';
 
 function AppContent() {
   const { user, loading } = useAuth();

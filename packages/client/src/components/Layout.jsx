@@ -1,10 +1,6 @@
 import React from 'react';
 
-interface LayoutProps {
-  children: React.ReactNode;
-}
-
-export function Layout({ children }: LayoutProps) {
+export function Layout({ children }) {
   return (
     <div className="min-h-screen flex flex-col">
       <header className="border-b border-slate-800 px-6 py-4">
