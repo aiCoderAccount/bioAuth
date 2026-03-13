@@ -11,9 +11,9 @@ function AppContent() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-3 text-slate-400">
-        <span className="animate-spin text-2xl">⏳</span>
-        <span>Loading…</span>
+      <div className="flex items-center justify-center gap-3 text-slate-500">
+        <span className="spinner" />
+        <span className="text-sm">Loading…</span>
       </div>
     );
   }
