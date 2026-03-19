@@ -6,17 +6,9 @@ import {
   registrationResponseSchema,
 } from '../validation/schemas.js';
 import {
-  findUserByUsername,
-  createUser,
-} from '../db/repositories/user.repository.js';
-import {
-  findCredentialsByUserId,
-  saveCredential,
-} from '../db/repositories/credential.repository.js';
-import {
-  generateRegistrationConfig,
-  verifyRegistration,
-} from '../services/webauthn.service.js';
+  getRegistrationOptions,
+  verifyRegistrationResponse,
+} from '../services/registration.service.js';
 
 const router = Router();
 
@@ -26,19 +18,10 @@ router.post(
   async (req, res, next) => {
     try {
       const { username } = registrationOptionsSchema.parse(req.body);
-
-      let user = findUserByUsername(username);
-      if (!user) {
-        user = createUser(username);
-      }
-
-      const existingCredentials = findCredentialsByUserId(user.id);
-      const options = await generateRegistrationConfig(user, existingCredentials);
-
-      req.session.currentChallenge = options.challenge;
-      req.session.userId = user.id;
-
-      res.json(options);
+      const result = await getRegistrationOptions(username);
+      req.session.currentChallenge = result.options.challenge;
+      req.session.userId = result.userId;
+      res.json(result.options);
     } catch (err) {
       next(err);
     }
@@ -57,32 +40,9 @@ router.post(
       }
 
       const response = registrationResponseSchema.parse(req.body);
-
-      const verification = await verifyRegistration(
-        currentChallenge,
-        response
-      );
-
-      // Clear challenge immediately after use (single-use)
+      const result = await verifyRegistrationResponse(currentChallenge, userId, response);
       req.session.currentChallenge = undefined;
-
-      if (!verification.verified || !verification.registrationInfo) {
-        throw new AppError(400, 'Registration verification failed.');
-      }
-
-      const { credential } = verification.registrationInfo;
-
-      saveCredential({
-        id: credential.id,
-        userId,
-        publicKey: credential.publicKey,
-        counter: credential.counter,
-        deviceType: verification.registrationInfo.credentialDeviceType,
-        backedUp: verification.registrationInfo.credentialBackedUp,
-        transports: (response.response.transports ?? []),
-      });
-
-      res.json({ verified: true });
+      res.json(result);
     } catch (err) {
       next(err);
     }
